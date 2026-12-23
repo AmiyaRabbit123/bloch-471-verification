@@ -41,6 +41,9 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   [Gaps](Choi/Gaps.lean) formalizes the complementary-arc estimate used in
   the B--B branch, with the type-A 5.5-degree deviation exposed as an explicit
   hypothesis.
+  [CaseArithmetic](Choi/CaseArithmetic.lean) proves the exact `δ₀` margins
+  for the AAB, ABB and BBB gap sums; it does not supply the missing analytic
+  AA-separation or certificate bounds.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
