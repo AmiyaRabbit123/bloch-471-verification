@@ -32,6 +32,8 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   `Choi.Obstacle.contact_convexHull`. [Selection](Choi/Selection.lean)
   packages the next alternative: exactly two contacts, with at least one type B
   witness, or three distinct contacts whose convex hull contains the origin.
+  `Choi.Obstacle.contact_nonpos_projection` derives the corresponding
+  no-strict-open-half-plane condition for every direction.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).

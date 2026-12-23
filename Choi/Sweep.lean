@@ -199,4 +199,30 @@ theorem Obstacle.contact_convexHull (h : Obstacle S) (hc : c ∈ centers S) :
   · rwa [he]
   · exact convexHull_mono (insert_subset hx (pair_subset hy hz)) hp
 
+theorem exists_nonpos_dot_of_mem_convexHull {A : Set ℂ}
+    (h : (0 : ℂ) ∈ convexHull ℝ A) (v : ℂ) : ∃ x ∈ A, dot x v ≤ 0 := by
+  have cv : Convex ℝ {x : ℂ | 0 < dot x v} := by
+    intro x hx y hy a b ha hb hab
+    change 0 < dot x v at hx
+    change 0 < dot y v at hy
+    change 0 < dot (a • x + b • y) v
+    rw [dot_combo]
+    by_cases ha0 : a = 0
+    · have hb1 : b = 1 := by linarith
+      rw [ha0, zero_mul, zero_add]
+      calc
+        b * dot y v = 1 * dot y v := by rw [hb1]
+        _ = dot y v := one_mul _
+        _ > 0 := hy
+    · have ha' : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
+      exact add_pos_of_pos_of_nonneg (mul_pos ha' hx) (mul_nonneg hb hy.le)
+  by_contra! hn
+  have hs : A ⊆ {x : ℂ | 0 < dot x v} := fun x hx => hn x hx
+  have hz : 0 < dot (0 : ℂ) v := convexHull_min hs cv h
+  simp [dot] at hz
+
+theorem Obstacle.contact_nonpos_projection (h : Obstacle S) (hc : c ∈ centers S) (v : ℂ) :
+    ∃ x ∈ contact S c, dot x v ≤ 0 :=
+  exists_nonpos_dot_of_mem_convexHull (h.contact_convexHull hc) v
+
 end Choi
