@@ -7,4 +7,5 @@ public import Choi.Selection
 public import Choi.Angles
 public import Choi.Gaps
 public import Choi.CaseArithmetic
+public import Choi.CaseI
 public import Choi.Tangent

@@ -45,6 +45,8 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   for the AAB, ABB and BBB gap sums; it does not supply the missing analytic
   AA-separation or certificate bounds. It also closes the conditional two-point
   thresholds: `π - 5.5° > α_AB` and `π > α_BB`.
+  [CaseI](Choi/CaseI.lean) assembles the two-contact branch into a `CaseI`
+  proposition, retaining `TypeADeviation` as an explicit analytic premise.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
