@@ -23,6 +23,7 @@ import Choi
 #print axioms Choi.caseII_ABB
 #print axioms Choi.caseII_BBB
 #print axioms Choi.two_contact_caseI
+#print axioms Choi.choose_caseI_or_triple
 #print axioms Choi.choose_case
 #print axioms Choi.two_contacts
 #print axioms Choi.isolated_of_bounded

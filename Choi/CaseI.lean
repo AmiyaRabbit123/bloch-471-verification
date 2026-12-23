@@ -65,4 +65,15 @@ theorem two_contact_caseI (hg : ClosedClass G) (bad : blochRadius G < ENNReal.of
   · exact caseI_with_B hx hy hne (norm_pos_iff.mp (ho.norm_pos hx.1))
       (classify hg.1 had hx) hb hop hdev
 
+theorem choose_caseI_or_triple (hg : ClosedClass G)
+    (bad : blochRadius G < ENNReal.ofReal rho) (hdev : TypeADeviation G) :
+    ∃ c, ExtremeCenter (sheet G)ᶜ c ∧
+      (CaseI G c ∨ ∃ x ∈ contact (sheet G)ᶜ c, ∃ y ∈ contact (sheet G)ᶜ c,
+        ∃ z ∈ contact (sheet G)ᶜ c, x ≠ y ∧ y ≠ z ∧ z ≠ x ∧
+          (0 : ℂ) ∈ convexHull ℝ ({x,y,z} : Set ℂ)) := by
+  obtain ⟨c,hc,h⟩ := choose_case hg bad
+  refine ⟨c,hc,h.imp_left ?_⟩
+  rintro ⟨x,y,hxy,hp,_⟩
+  exact two_contact_caseI hg bad hc hxy hp hdev
+
 end Choi
