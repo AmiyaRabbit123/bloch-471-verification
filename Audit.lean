@@ -14,6 +14,9 @@ import Choi
 #print axioms Choi.outside_semicircle
 #print axioms Choi.caseA_nominal_bound
 #print axioms Choi.caseB_nominal_angle
+#print axioms Choi.separation_lower_of_near
+#print axioms Choi.two_point_AB
+#print axioms Choi.two_point_BB
 #print axioms Choi.arc_span
 #print axioms Choi.bb_span
 #print axioms Choi.caseII_AAB

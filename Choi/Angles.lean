@@ -32,6 +32,13 @@ lemma separation_triangle (a b c : Angle) : separation a c ≤ separation a b + 
   rw [separation_comm b c]
   exact h.trans (abs_sub _ _)
 
+lemma separation_lower_of_near {a b c : Angle} {e : ℝ}
+    (hab : separation a b = π) (hnear : separation c a ≤ e) :
+    π - e ≤ separation c b := by
+  have h := separation_triangle a c b
+  rw [separation_comm a c] at h
+  linarith
+
 lemma separation_arg {x y : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) :
     separation x.arg y.arg = |(x/y).arg| := by
   rw [separation, ← Complex.arg_div_coe_angle hx hy, Complex.arg_coe_angle_toReal_eq_arg]

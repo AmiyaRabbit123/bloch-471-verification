@@ -15,6 +15,24 @@ def alphaBB : ℝ := ticks 129000
 
 def deltaA : ℝ := ticks 29127
 
+lemma alphaAB_lt_pi_sub_dev : alphaAB < π - 11 * π / 360 := by
+  unfold alphaAB ticks
+  nlinarith [pi_pos]
+
+lemma alphaBB_lt_pi : alphaBB < π := by
+  unfold alphaBB ticks
+  nlinarith [pi_pos]
+
+theorem two_point_AB {a b c : Angle} {e : ℝ}
+    (hab : separation a b = π) (hnear : separation c a ≤ e)
+    (he : e ≤ 11 * π / 360) : alphaAB ≤ separation c b := by
+  have h := separation_lower_of_near hab hnear
+  linarith [alphaAB_lt_pi_sub_dev]
+
+theorem two_point_BB {a b : Angle} (hab : separation a b = π) :
+    alphaBB ≤ separation a b := by
+  linarith [alphaBB_lt_pi]
+
 lemma lower_gap {g₁ g₂ g₃ u₁ u₂ : ℝ} (hsum : g₁ + g₂ + g₃ = 2 * π)
     (h₁ : g₁ < u₁) (h₂ : g₂ < u₂) : 2 * π - u₁ - u₂ < g₃ := by
   linarith
