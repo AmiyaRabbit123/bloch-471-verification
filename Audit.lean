@@ -10,6 +10,10 @@ import Choi
 #print axioms Choi.Obstacle.contact_barycentric
 #print axioms Choi.Obstacle.contact_convexHull
 #print axioms Choi.Obstacle.contact_nonpos_projection
+#print axioms Choi.Obstacle.antipodal_angle
+#print axioms Choi.outside_semicircle
+#print axioms Choi.arc_span
+#print axioms Choi.bb_span
 #print axioms Choi.choose_case
 #print axioms Choi.two_contacts
 #print axioms Choi.isolated_of_bounded

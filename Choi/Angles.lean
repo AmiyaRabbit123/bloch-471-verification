@@ -1,0 +1,77 @@
+module
+
+public import Choi.Selection
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+
+/- Choi, Section 10. Work modulo a full turn, lifting to real intervals only
+   when measuring a covering arc. -/
+@[expose] public section
+noncomputable section
+open Set Real
+namespace Choi
+
+def separation (a b : Angle) : ℝ := |(a - b).toReal|
+
+lemma separation_le_pi (a b : Angle) : separation a b ≤ π :=
+  Angle.abs_toReal_le_pi _
+
+lemma separation_comm (a b : Angle) : separation a b = separation b a := by
+  unfold separation
+  rw [← neg_sub b a, Angle.abs_toReal_neg]
+
+lemma separation_lift (a b : ℝ) : separation a b ≤ |a - b| := by
+  rcases le_or_gt π |a - b| with h | h
+  · exact (separation_le_pi _ _).trans h
+  obtain ⟨hl,hr⟩ := abs_lt.mp h
+  rw [separation, ← Angle.coe_sub, Angle.toReal_coe_eq_self_iff.mpr ⟨hl,hr.le⟩]
+
+lemma separation_triangle (a b c : Angle) : separation a c ≤ separation a b + separation b c := by
+  have h := separation_lift (a-b).toReal (c-b).toReal
+  rw [Angle.coe_toReal, Angle.coe_toReal, separation, sub_sub_sub_cancel_right] at h
+  rw [separation_comm b c]
+  exact h.trans (abs_sub _ _)
+
+lemma separation_arg {x y : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) :
+    separation x.arg y.arg = |(x/y).arg| := by
+  rw [separation, ← Complex.arg_div_coe_angle hx hy, Complex.arg_coe_angle_toReal_eq_arg]
+
+theorem Obstacle.antipodal_angle {S : Set ℂ} {c x y : ℂ} (h : Obstacle S)
+    (hc : c ∈ centers S) (hp : contact S c = {x,y}) : separation x.arg y.arg = π := by
+  have hx : x ∈ contact S c := by rw [hp]; simp
+  have hy : y ∈ contact S c := by rw [hp]; simp
+  have hx0 := h.norm_pos hx.1
+  have hy0 := h.norm_pos hy.1
+  have he := eq_neg_of_add_eq_zero_left (h.antipodal hc hp)
+  rw [← smul_neg, Complex.real_smul, Complex.real_smul] at he
+  have ha : (x.arg : Angle) = (y.arg : Angle) + π := by
+    rw [← Complex.arg_real_mul x hy0, he, Complex.arg_real_mul (-y) hx0,
+      Complex.arg_neg_coe_angle (norm_pos_iff.mp hy0)]
+  rw [separation, ha, add_sub_cancel_left, Angle.toReal_pi, abs_of_pos pi_pos]
+
+lemma polar_dot (w : ℂ) (t : ℝ) :
+    dot w ⟨cos t, sin t⟩ = ‖w‖ * Angle.cos ((w.arg : Angle) - (t : Angle)) := by
+  rw [← Angle.coe_sub, Angle.cos_coe, cos_sub, mul_add, ← mul_assoc, ← mul_assoc,
+    Complex.norm_mul_cos_arg, Complex.norm_mul_sin_arg]
+  rfl
+
+/-- Every open semicircle misses at least one direction, even if the origin
+    lies on an edge of the selected hull. -/
+theorem outside_semicircle {A : Set ℂ} (hh : (0 : ℂ) ∈ convexHull ℝ A)
+    (hn : ∀ w ∈ A, w ≠ 0) (t : ℝ) : ∃ w ∈ A, π/2 ≤ separation w.arg t := by
+  obtain ⟨w,hw,hd⟩ := exists_nonpos_dot_of_mem_convexHull hh ⟨cos t, sin t⟩
+  rw [polar_dot] at hd
+  refine ⟨w,hw,le_of_not_gt fun h => hd.not_gt ?_⟩
+  exact mul_pos (norm_pos_iff.mpr (hn w hw)) (Angle.cos_pos_iff_abs_toReal_lt_pi_div_two.mpr h)
+
+/-- If directions are approximated within `e` by angles on one lifted arc,
+    expanding both ends by `e` must yield at least half a turn. -/
+theorem arc_span {A : Set ℂ} (hh : (0 : ℂ) ∈ convexHull ℝ A)
+    (hn : ∀ w ∈ A, w ≠ 0) {l r e : ℝ}
+    (cover : ∀ w ∈ A, ∃ a ∈ Icc l r, separation w.arg a ≤ e) : π ≤ r - l + 2*e := by
+  obtain ⟨w,hw,hd⟩ := outside_semicircle hh hn ((l+r)/2)
+  obtain ⟨a,⟨ha,hb⟩,he⟩ := cover w hw
+  have h := separation_triangle w.arg a ((l+r)/2 : ℝ)
+  have h' : |a - (l+r)/2| ≤ (r-l)/2 := abs_le.mpr ⟨by linarith, by linarith⟩
+  linarith [(separation_lift a ((l+r)/2)).trans h']
+
+end Choi

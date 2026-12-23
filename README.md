@@ -34,6 +34,12 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   witness, or three distinct contacts whose convex hull contains the origin.
   `Choi.Obstacle.contact_nonpos_projection` derives the corresponding
   no-strict-open-half-plane condition for every direction.
+  [Angles](Choi/Angles.lean) records the antipodal pair's separation as π,
+  the polar dot-product identity, and the corresponding outside-semicircle
+  consequence for a contact hull.
+  [Gaps](Choi/Gaps.lean) formalizes the complementary-arc estimate used in
+  the B--B branch, with the type-A 5.5-degree deviation exposed as an explicit
+  hypothesis.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
