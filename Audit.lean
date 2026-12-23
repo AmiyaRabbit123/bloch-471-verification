@@ -6,6 +6,9 @@ import Choi
 #print axioms Choi.Obstacle.exists_extreme
 #print axioms Choi.Obstacle.contact_direction
 #print axioms Choi.contact_witness
+#print axioms Choi.Obstacle.sweep_contacts
+#print axioms Choi.two_contacts
+#print axioms Choi.isolated_of_bounded
 #print axioms Choi.typeB_tangent
 #print axioms Choi.sample_nonpos
 #print axioms Choi.weighted_rows

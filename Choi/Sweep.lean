@@ -1,0 +1,121 @@
+module
+
+public import Choi.TwoContacts
+
+/- Planar contact selection. Sweep a supporting direction along a half-turn
+   from -i*x to i*x through -x. Compactness gives a direction witnessing
+   contacts on both sides of the line through x, unless x has an antipode. -/
+@[expose] public section
+noncomputable section
+open Set Complex
+namespace Choi
+
+def turn (x y : ℂ) : ℝ := x.re*y.im - x.im*y.re
+
+lemma turn_swap (x y : ℂ) : turn y x = -turn x y := by unfold turn; ring
+lemma turn_self (x : ℂ) : turn x x = 0 := by unfold turn; ring
+
+lemma turn_identity (x y z : ℂ) :
+    ‖x‖^2 * turn y z = dot y x * turn x z - dot z x * turn x y := by
+  simp only [turn, dot, Complex.sq_norm, Complex.normSq_apply]; ring
+
+private def times (A : Set ℂ) (p q : ℂ → ℝ) :=
+  {t ∈ Icc (-1 : ℝ) 1 | ∃ w ∈ A, 0 ≤ q w ∧ (0 ≤ t ∨ p w ≤ 0) ∧
+    (1 - t^2) * p w ≤ t * q w}
+
+private lemma times_closed {A : Set ℂ} (ha : IsCompact A) {p q : ℂ → ℝ}
+    (hp : Continuous p) (hq : Continuous q) : IsClosed (times A p q) := by
+  let D := {r : ℝ × ℂ | 0 ≤ q r.2} ∩
+    ({r : ℝ × ℂ | 0 ≤ r.1} ∪ {r : ℝ × ℂ | p r.2 ≤ 0}) ∩
+    {r : ℝ × ℂ | (1 - r.1^2) * p r.2 ≤ r.1 * q r.2}
+  have hd : IsClosed D := by
+    refine ((isClosed_le continuous_const (hq.comp continuous_snd)).inter
+      ((isClosed_le continuous_const continuous_fst).union
+        (isClosed_le (hp.comp continuous_snd) continuous_const))).inter ?_
+    exact isClosed_le (by fun_prop) (by fun_prop)
+  have he : times A p q = Prod.fst '' ((Icc (-1 : ℝ) 1 ×ˢ A) ∩ D) := by
+    ext t
+    constructor
+    · rintro ⟨ht,w,hw,hq',hs,hle⟩
+      exact ⟨(t,w), ⟨⟨ht,hw⟩,⟨hq',hs⟩,hle⟩,rfl⟩
+    · rintro ⟨⟨u,w⟩, ⟨⟨hu,hw⟩,⟨hq',hs⟩,hle⟩,rfl⟩
+      exact ⟨hu,w,hw,hq',hs,hle⟩
+  rw [he]
+  exact (((isCompact_Icc.prod ha).inter_right hd).image continuous_fst).isClosed
+
+private lemma times_left {A : Set ℂ} {p q : ℂ → ℝ}
+    (hn : ∀ w ∈ A, q w = 0 → 0 < p w) : (-1 : ℝ) ∉ times A p q := by
+  rintro ⟨_,w,hw,hq,hs,hle⟩
+  norm_num at hs hle
+  exact (hn w hw (le_antisymm hle hq)).not_ge hs
+
+private theorem sweep {A : Set ℂ} (ha : IsCompact A) {p q : ℂ → ℝ}
+    (hp : Continuous p) (hq : Continuous q) (hn : ∀ w ∈ A, q w = 0 → 0 < p w)
+    (hd : ∀ t : ℝ, ∃ w ∈ A, (1 - t^2) * p w ≤ t * q w) :
+    ∃ y ∈ A, ∃ z ∈ A, 0 < q y ∧ q z < 0 ∧ p z * q y ≤ p y * q z := by
+  let L := times A p q
+  let R := (fun t : ℝ => -t) ⁻¹' times A p (fun w => -q w)
+  have hL : IsClosed L := times_closed ha hp hq
+  have hR : IsClosed R := (times_closed ha hp hq.neg).preimage continuous_neg
+  have hl : -1 ∉ L := times_left hn
+  have hr : 1 ∉ R := times_left (fun w hw he => hn w hw (neg_eq_zero.mp he))
+  have hcover : Icc (-1 : ℝ) 1 ⊆ L ∪ R := by
+    intro t ht
+    obtain ⟨w,hw,hw'⟩ := hd t
+    have left (hq' : 0 ≤ q w) (hs : 0 ≤ t ∨ p w ≤ 0) : t ∈ L :=
+      ⟨ht,w,hw,hq',hs,hw'⟩
+    have right (hq' : q w ≤ 0) (hs : t ≤ 0 ∨ p w ≤ 0) : t ∈ R := by
+      refine ⟨⟨by linarith [ht.2], by linarith [ht.1]⟩,w,hw,neg_nonneg.mpr hq',
+        hs.imp_left neg_nonneg.mpr, ?_⟩
+      simpa only [neg_sq, neg_mul_neg] using hw'
+    rcases le_or_gt (p w) 0 with h | h
+    · exact (le_total 0 (q w)).imp (fun hq' => left hq' (.inr h)) (fun hq' => right hq' (.inr h))
+    have hs : 0 ≤ 1 - t^2 := by nlinarith [ht.1,ht.2]
+    rcases mul_nonneg_iff.mp ((mul_nonneg hs h.le).trans hw') with ⟨h1,h2⟩|⟨h1,h2⟩
+    · exact .inl (left h2 (.inl h1))
+    · exact .inr (right h2 (.inl h1))
+  have hm : (-1 : ℝ) ∈ Icc (-1 : ℝ) 1 := by norm_num
+  have hp1 : (1 : ℝ) ∈ Icc (-1 : ℝ) 1 := by norm_num
+  obtain ⟨t,ht,htL,htR⟩ := isPreconnected_closed_iff.mp isPreconnected_Icc L R hL hR hcover
+    ⟨1,hp1,(hcover hp1).resolve_right hr⟩ ⟨-1,hm,(hcover hm).resolve_left hl⟩
+  have h1 : -1 < t := lt_of_le_of_ne ht.1 fun e => hl (e.symm ▸ htL)
+  have h2 : t < 1 := lt_of_le_of_ne ht.2 fun e => hr (e ▸ htR)
+  have hs : 0 < 1 - t^2 := by nlinarith
+  obtain ⟨_,y,hy,hyq,_,hy'⟩ := htL
+  obtain ⟨_,z,hz,hzq,_,hz'⟩ := htR
+  simp only [neg_sq,neg_mul_neg,neg_nonneg] at hz' hzq
+  have hqy : 0 < q y := by
+    refine lt_of_le_of_ne hyq fun he => ?_
+    exact (mul_pos hs (hn y hy he.symm)).not_ge (by simpa [← he] using hy')
+  have hqz : q z < 0 := by
+    refine lt_of_le_of_ne hzq fun he => ?_
+    exact (mul_pos hs (hn z hz he)).not_ge (by simpa [he] using hz')
+  refine ⟨y,hy,z,hz,hqy,hqz,(mul_le_mul_iff_right₀ hs).mp ?_⟩
+  calc
+    _ = (1 - t^2) * p z * q y := by ring
+    _ ≤ t * q z * q y := mul_le_mul_of_nonneg_right hz' hqy.le
+    _ = t * q y * q z := by ring
+    _ ≤ (1 - t^2) * p y * q z := mul_le_mul_of_nonpos_right hy' hqz.le
+    _ = _ := by ring
+
+variable {S : Set ℂ} {c x : ℂ}
+
+theorem Obstacle.sweep_contacts (h : Obstacle S) (hc : c ∈ centers S) (hx : x ∈ contact S c) :
+    (∃ y ∈ contact S c, turn x y = 0 ∧ dot y x ≤ 0) ∨
+    (∃ y ∈ contact S c, ∃ z ∈ contact S c, 0 < turn x y ∧ 0 ≤ turn y z ∧ 0 < turn z x) := by
+  by_cases he : ∃ y ∈ contact S c, turn x y = 0 ∧ dot y x ≤ 0
+  · exact .inl he
+  right
+  push Not at he
+  have hd (t : ℝ) : ∃ w ∈ contact S c, (1 - t^2) * dot w x ≤ t * turn x w := by
+    obtain ⟨w,hw,hw'⟩ := h.contact_direction hc (t • (x * I) + (-(1-t^2)) • x)
+    rw [dot_symm, dot_combo, dot_symm x w, show dot (x * I) w = turn x w by simp [dot, turn]; ring] at hw'
+    exact ⟨w,hw,by linarith⟩
+  obtain ⟨y,hy,z,hz,hy',hz',hd'⟩ := sweep (compact_contact h.closed c)
+    (p := fun w => dot w x) (q := turn x) (by unfold dot; fun_prop) (by unfold turn; fun_prop) he hd
+  refine ⟨y,hy,z,hz,hy',?_,by rw [turn_swap x z]; exact neg_pos.mpr hz'⟩
+  apply nonneg_of_mul_nonneg_right _ (sq_pos_of_pos (h.norm_pos hx.1))
+  rw [turn_identity]
+  exact sub_nonneg.mpr hd'
+
+end Choi

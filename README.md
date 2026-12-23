@@ -22,11 +22,15 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   first-hit arguments. `Choi.contact_witness` supplies a point on the ray,
   its preimage, the lower bound `sqrt 3 / 4` on its modulus in the image,
   and the slack bounds for the same witness.
+* [Isolation](Choi/Isolation.lean) proves bounded radial lifts isolate their
+  critical value among nearby visible contacts. [Sweep](Choi/Sweep.lean)
+  gives a planar contact alternative, and [TwoContacts](Choi/TwoContacts.lean)
+  formally excludes two contacts both lacking a type B witness.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
 
-Open steps include the two-contact exclusion, angular case selection,
+Open steps include the three-contact convex-hull reduction, angular case selection,
 the Ahlfors metric estimate, box constraints and second disk, and a
 kernel-checked proof of coverage and positivity for the concrete witnesses.
 The C++ output is not an input to any of these Lean proofs.

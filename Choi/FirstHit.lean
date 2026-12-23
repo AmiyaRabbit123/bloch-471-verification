@@ -92,6 +92,18 @@ def caseB (G : ℂ → ℂ) (w : ℂ) := ∃ (t : ℝ) (z : ℂ),
   FirstHit G w t ∧ z = invSheet G (t • w) ∧ ‖z‖ = R1 ∧ G z = t • w ∧
   deriv G z ≠ 0 ∧ 0 ≤ dot w (z * deriv G z)
 
+theorem caseB_of_reaches (hg : InBlochClass G) (hc : ‖c‖ < infDist c (sheet G)ᶜ)
+    (hw : w ∈ contact (sheet G)ᶜ c) {a : ℝ} (ha : a ∈ Ico (0 : ℝ) 1)
+    (ha' : R1 ≤ ‖invSheet G (a • w)‖) : caseB G w := by
+  have hs : ball c (infDist c (sheet G)ᶜ) ⊆ sheet G := ball_infDist_compl_subset
+  obtain ⟨t,ht⟩ := first_hit hg hc hw.2.symm hs ha ha'
+  have hx := hs (radial_inside hc hw.2.symm ht.1.1.le ht.1.2)
+  refine ⟨t,_,ht,rfl,ht.2.1,(maximal_patch hg).right _ hx,?_,cone hg ht hx⟩
+  intro hd
+  have he := inverse_deriv hg hx
+  rw [hd, zero_mul] at he
+  exact zero_ne_one he
+
 theorem classify (hg : InBlochClass G) (hc : ‖c‖ < infDist c (sheet G)ᶜ)
     (hw : w ∈ contact (sheet G)ᶜ c) : caseA G w ∨ caseB G w := by
   have hs : ball c (infDist c (sheet G)ᶜ) ⊆ sheet G := ball_infDist_compl_subset
@@ -103,12 +115,6 @@ theorem classify (hg : InBlochClass G) (hc : ‖c‖ < infDist c (sheet G)ᶜ)
     simp [hf] at hp
   · push Not at h
     obtain ⟨a,ha,ha'⟩ := h
-    obtain ⟨t,ht⟩ := first_hit hg hc hw.2.symm hs ha ha'.le
-    have hx := hs (radial_inside hc hw.2.symm ht.1.1.le ht.1.2)
-    refine Or.inr ⟨t,_,ht,rfl,ht.2.1,(maximal_patch hg).right _ hx,?_,cone hg ht hx⟩
-    intro hd
-    have he := inverse_deriv hg hx
-    rw [hd, zero_mul] at he
-    exact zero_ne_one he
+    exact .inr (caseB_of_reaches hg hc hw ha ha'.le)
 
 end Choi

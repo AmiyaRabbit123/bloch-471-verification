@@ -110,10 +110,10 @@ theorem critical_cluster (hg : InBlochClass G) (hc : ‖c‖ < r) (hw : dist c w
 
 def R1 : ℝ := 692060 / 2^20
 
-theorem typeA_of_bounded (hg : InBlochClass G) (hc : ‖c‖ < r) (hw : dist c w = r)
+theorem critical_of_bounded (hg : InBlochClass G) (hc : ‖c‖ < r) (hw : dist c w = r)
     (hs : ball c r ⊆ sheet G) (hn : w ∉ sheet G)
-    (hb : ∀ t ∈ Ico (0 : ℝ) 1, ‖invSheet G (t • w)‖ ≤ R1) :
-    ∃ z : ℂ, ‖z‖ ≤ R1 ∧ G z = w ∧ deriv G z = 0 := by
+    {b : ℝ} (hb1 : b < 1) (hb : ∀ t ∈ Ico (0 : ℝ) 1, ‖invSheet G (t • w)‖ ≤ b) :
+    ∃ z : ℂ, ‖z‖ ≤ b ∧ G z = w ∧ deriv G z = 0 := by
   let t : ℕ → ℝ := fun n => 1 - 1 / ((n : ℝ)+1)
   have ht (n : ℕ) : t n ∈ Ico (0 : ℝ) 1 := by
     constructor
@@ -123,12 +123,18 @@ theorem typeA_of_bounded (hg : InBlochClass G) (hc : ‖c‖ < r) (hw : dist c w
   have hl : Tendsto x atTop (𝓝 w) := by
     have h := (tendsto_const_nhds (x := (1 : ℝ))).sub tendsto_one_div_add_atTop_nhds_zero_nat
     simpa [x,t] using h.smul (tendsto_const_nhds (x := w))
-  have hb' : ∀ n, (invSheet G ∘ x) n ∈ closedBall (0 : ℂ) R1 :=
+  have hb' : ∀ n, (invSheet G ∘ x) n ∈ closedBall (0 : ℂ) b :=
     fun n => mem_closedBall_zero_iff.mpr (hb _ (ht n))
-  obtain ⟨z,hz,φ,hφ,hl'⟩ := (isCompact_closedBall (0 : ℂ) R1).tendsto_subseq hb'
+  obtain ⟨z,hz,φ,hφ,hl'⟩ := (isCompact_closedBall (0 : ℂ) b).tendsto_subseq hb'
   have hz' := mem_closedBall_zero_iff.mp hz
   refine ⟨z,hz',critical_cluster hg hc hw hs hn (mem_ball_zero_iff.mpr
-    (hz'.trans_lt (by unfold R1; norm_num))) (x := x ∘ φ) ?_ (hl.comp hφ.tendsto_atTop) hl'⟩
+    (hz'.trans_lt hb1)) (x := x ∘ φ) ?_ (hl.comp hφ.tendsto_atTop) hl'⟩
   exact fun n => radial_inside hc hw (ht (φ n)).1 (ht (φ n)).2
+
+theorem typeA_of_bounded (hg : InBlochClass G) (hc : ‖c‖ < r) (hw : dist c w = r)
+    (hs : ball c r ⊆ sheet G) (hn : w ∉ sheet G)
+    (hb : ∀ t ∈ Ico (0 : ℝ) 1, ‖invSheet G (t • w)‖ ≤ R1) :
+    ∃ z : ℂ, ‖z‖ ≤ R1 ∧ G z = w ∧ deriv G z = 0 :=
+  critical_of_bounded hg hc hw hs hn (by unfold R1; norm_num) hb
 
 end Choi
