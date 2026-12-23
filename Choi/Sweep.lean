@@ -151,4 +151,52 @@ theorem Obstacle.contact_barycentric (h : Obstacle S) (hc : c ∈ centers S)
     · rintro rfl; rw [turn_swap x y] at hzx; linarith
     · rintro rfl; simp [turn_self] at hzx
 
+lemma zero_mem_convexHull_pair {A : Set ℂ} {x y : ℂ}
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 < a+b)
+    (hzero : a • x + b • y = 0) (hx : x ∈ A) (hy : y ∈ A) :
+    (0 : ℂ) ∈ convexHull ℝ A := by
+  obtain ⟨u,hu,he⟩ := (convex_convexHull ℝ A).exists_mem_add_smul_eq
+    (subset_convexHull ℝ A hx) (subset_convexHull ℝ A hy) ha hb
+  have hu0 := (smul_eq_zero.mp (he.trans hzero)).resolve_left hs.ne'
+  exact hu0 ▸ hu
+
+lemma zero_mem_convexHull_triple {A : Set ℂ} {x y z : ℂ}
+    {a b d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ d) (hs : 0 < a+b+d)
+    (hzero : a • x + b • y + d • z = 0) (hx : x ∈ A) (hy : y ∈ A) (hz : z ∈ A) :
+    (0 : ℂ) ∈ convexHull ℝ A := by
+  have cv := convex_convexHull ℝ A
+  obtain ⟨u,hu,he⟩ := cv.exists_mem_add_smul_eq (subset_convexHull ℝ A hx)
+    (subset_convexHull ℝ A hy) ha hb
+  obtain ⟨v,hv,hv'⟩ := cv.exists_mem_add_smul_eq hu (subset_convexHull ℝ A hz) (add_nonneg ha hb) hd
+  rw [he, hzero] at hv'
+  exact ((smul_eq_zero.mp hv').resolve_left hs.ne') ▸ hv
+
+/-- The segment alternative can be padded with *any* third contact. The
+    origin may lie on an edge, so the conclusion uses the closed hull. -/
+theorem Obstacle.select_contacts (h : Obstacle S) (hc : c ∈ centers S) :
+    (∃ x y, x ≠ y ∧ contact S c = {x,y} ∧ (0 : ℂ) ∈ convexHull ℝ ({x,y} : Set ℂ)) ∨
+    (∃ x ∈ contact S c, ∃ y ∈ contact S c, ∃ z ∈ contact S c,
+      x ≠ y ∧ y ≠ z ∧ z ≠ x ∧ (0 : ℂ) ∈ convexHull ℝ ({x,y,z} : Set ℂ)) := by
+  obtain ⟨x,hx,he⟩ := h.closed.exists_infDist_eq_dist h.hasPoint c
+  have hx' : x ∈ contact S c := ⟨hx,he⟩
+  rcases h.contact_barycentric hc hx' with
+    ⟨y,hy,hxy,a,b,ha,hb,hs,hzero⟩ |
+    ⟨y,hy,z,hz,hxy,hyz,hzx,a,b,d,ha,hb,hd,hs,hzero⟩
+  · have hp : (0 : ℂ) ∈ convexHull ℝ ({x,y} : Set ℂ) :=
+      zero_mem_convexHull_pair ha hb hs hzero (by simp) (by simp)
+    by_cases hall : contact S c ⊆ {x,y}
+    · exact .inl ⟨x,y,hxy,Subset.antisymm hall (pair_subset hx' hy),hp⟩
+    obtain ⟨z,hz,hn⟩ := not_subset.mp hall
+    simp only [mem_insert_iff, mem_singleton_iff, not_or] at hn
+    exact .inr ⟨x,hx',y,hy,z,hz,hxy,(fun e => hn.2 e.symm),hn.1,
+      convexHull_mono (pair_subset (by simp) (by simp)) hp⟩
+  · exact .inr ⟨x,hx',y,hy,z,hz,hxy,hyz,hzx,
+      zero_mem_convexHull_triple ha hb hd hs hzero (by simp) (by simp) (by simp)⟩
+
+theorem Obstacle.contact_convexHull (h : Obstacle S) (hc : c ∈ centers S) :
+    (0 : ℂ) ∈ convexHull ℝ (contact S c) := by
+  rcases h.select_contacts hc with ⟨x,y,_,he,hp⟩ | ⟨x,hx,y,hy,z,hz,_,_,_,hp⟩
+  · rwa [he]
+  · exact convexHull_mono (insert_subset hx (pair_subset hy hz)) hp
+
 end Choi

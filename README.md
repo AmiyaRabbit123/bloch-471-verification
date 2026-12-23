@@ -28,11 +28,15 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   formally excludes two contacts both lacking a type B witness.
   `Choi.Obstacle.contact_barycentric` records the distinct contact points
   and nonnegative coefficients whose weighted sum is zero.
+  The same module turns those coefficients into the kernel-checked statement
+  `Choi.Obstacle.contact_convexHull`. [Selection](Choi/Selection.lean)
+  packages the next alternative: exactly two contacts, with at least one type B
+  witness, or three distinct contacts whose convex hull contains the origin.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
 
-Open steps include the three-contact convex-hull reduction, angular case selection,
+Open steps include angular case selection,
 the Ahlfors metric estimate, box constraints and second disk, and a
 kernel-checked proof of coverage and positivity for the concrete witnesses.
 The C++ output is not an input to any of these Lean proofs.
