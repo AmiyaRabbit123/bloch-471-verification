@@ -1,6 +1,7 @@
 module
 
 public import Choi.Selection
+public import Choi.Origin
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /- Choi, Section 10. Work modulo a full turn, lifting to real intervals only
@@ -34,6 +35,35 @@ lemma separation_triangle (a b c : Angle) : separation a c ≤ separation a b + 
 lemma separation_arg {x y : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) :
     separation x.arg y.arg = |(x/y).arg| := by
   rw [separation, ← Complex.arg_div_coe_angle hx hy, Complex.arg_coe_angle_toReal_eq_arg]
+
+theorem caseA_nominal_separation {G : ℂ → ℂ} {w : ℂ} (ha : caseA G w)
+    (hw : w ≠ 0) :
+    ∃ z : ℂ, 1 / Real.sqrt 3 ≤ ‖z‖ ∧ ‖z‖ ≤ R1 ∧ G z = w ∧ deriv G z = 0 ∧
+      separation w.arg z.arg = |(w/z).arg| := by
+  rcases ha with ⟨z,hz,hR,hG,hd⟩
+  have hz0 : z ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le a_pos hz)
+  exact ⟨z,hz,hR,hG,hd,separation_arg hw hz0⟩
+
+theorem caseA_nominal_bound {G : ℂ → ℂ} {w : ℂ} {e : ℝ}
+    (ha : caseA G w) (hw : w ≠ 0)
+    (hdev : ∀ z : ℂ, |(w/z).arg| ≤ e) :
+    ∃ z : ℂ, 1 / Real.sqrt 3 ≤ ‖z‖ ∧ ‖z‖ ≤ R1 ∧ G z = w ∧ deriv G z = 0 ∧
+      separation w.arg z.arg ≤ e := by
+  rcases caseA_nominal_separation ha hw with ⟨z,hz,hR,hG,hd,hsep⟩
+  refine ⟨z,hz,hR,hG,hd,?_⟩
+  rw [hsep]
+  exact hdev z
+
+theorem caseB_nominal_angle {G : ℂ → ℂ} {w : ℂ} (hb : caseB G w) (hw0 : w ≠ 0) :
+    ∃ t z, FirstHit G w t ∧ z = invSheet G (t • w) ∧ ‖z‖ = R1 ∧
+      G z = t • w ∧ deriv G z ≠ 0 ∧ 0 ≤ dot w (z * deriv G z) ∧
+      ((G z).arg : Angle) = (w.arg : Angle) := by
+  rcases hb with ⟨t,z,ht,hz,hR,hG,hd,hcone⟩
+  have ht0 : 0 < t := ht.1.1
+  refine ⟨t,z,ht,hz,hR,hG,hd,hcone,?_⟩
+  rw [hG, Complex.real_smul, Complex.arg_mul_coe_angle
+    (Complex.ofReal_ne_zero.mpr ht0.ne') hw0]
+  simp [Complex.arg_ofReal_of_nonneg ht0.le]
 
 theorem Obstacle.antipodal_angle {S : Set ℂ} {c x y : ℂ} (h : Obstacle S)
     (hc : c ∈ centers S) (hp : contact S c = {x,y}) : separation x.arg y.arg = π := by

@@ -36,7 +36,8 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   no-strict-open-half-plane condition for every direction.
   [Angles](Choi/Angles.lean) records the antipodal pair's separation as π,
   the polar dot-product identity, and the corresponding outside-semicircle
-  consequence for a contact hull.
+  consequence for a contact hull. It also bridges `caseA` and `caseB` to
+  nominal angles without claiming the numerical certificate bound.
   [Gaps](Choi/Gaps.lean) formalizes the complementary-arc estimate used in
   the B--B branch, with the type-A 5.5-degree deviation exposed as an explicit
   hypothesis.
