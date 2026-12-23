@@ -26,6 +26,8 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   critical value among nearby visible contacts. [Sweep](Choi/Sweep.lean)
   gives a planar contact alternative, and [TwoContacts](Choi/TwoContacts.lean)
   formally excludes two contacts both lacking a type B witness.
+  `Choi.Obstacle.contact_barycentric` records the distinct contact points
+  and nonnegative coefficients whose weighted sum is zero.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).

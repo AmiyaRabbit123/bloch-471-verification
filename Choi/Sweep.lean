@@ -19,6 +19,17 @@ lemma turn_identity (x y z : ℂ) :
     ‖x‖^2 * turn y z = dot y x * turn x z - dot z x * turn x y := by
   simp only [turn, dot, Complex.sq_norm, Complex.normSq_apply]; ring
 
+lemma dot_projection (x y : ℂ) :
+    ‖x‖^2 • y = dot y x • x + turn x y • (x * I) := by
+  apply Complex.ext <;> simp only [dot, turn, Complex.sq_norm, Complex.normSq_apply, Complex.real_smul,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    add_re, add_im, I_re, I_im] <;> ring
+
+lemma turn_cycle (x y z : ℂ) :
+    turn y z • x + turn z x • y + turn x y • z = 0 := by
+  apply Complex.ext <;> simp only [turn, Complex.real_smul, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, add_re, add_im, zero_re, zero_im] <;> ring
+
 private def times (A : Set ℂ) (p q : ℂ → ℝ) :=
   {t ∈ Icc (-1 : ℝ) 1 | ∃ w ∈ A, 0 ≤ q w ∧ (0 ≤ t ∨ p w ≤ 0) ∧
     (1 - t^2) * p w ≤ t * q w}
@@ -117,5 +128,27 @@ theorem Obstacle.sweep_contacts (h : Obstacle S) (hc : c ∈ centers S) (hx : x 
   apply nonneg_of_mul_nonneg_right _ (sq_pos_of_pos (h.norm_pos hx.1))
   rw [turn_identity]
   exact sub_nonneg.mpr hd'
+
+/-- The planar contact alternative supplies nonnegative coefficients whose
+    weighted sum vanishes. -/
+theorem Obstacle.contact_barycentric (h : Obstacle S) (hc : c ∈ centers S)
+    (hx : x ∈ contact S c) :
+    (∃ y ∈ contact S c, x ≠ y ∧ ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 < a+b ∧ a • x + b • y = 0) ∨
+    (∃ y ∈ contact S c, ∃ z ∈ contact S c, x ≠ y ∧ y ≠ z ∧ z ≠ x ∧ ∃ a b d : ℝ,
+      0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ d ∧ 0 < a+b+d ∧ a • x + b • y + d • z = 0) := by
+  rcases h.sweep_contacts hc hx with ⟨y,hy,hxy,hproj⟩ | ⟨y,hy,z,hz,hxy,hyz,hzx⟩
+  · refine Or.inl ⟨y,hy,?_, -dot y x,‖x‖^2,neg_nonneg.mpr hproj,sq_nonneg _,?_,?_⟩
+    · rintro rfl
+      rw [dot_self] at hproj
+      exact (sq_pos_of_pos (h.norm_pos hx.1)).not_ge hproj
+    · exact add_pos_of_nonneg_of_pos (neg_nonneg.mpr hproj) (sq_pos_of_pos (h.norm_pos hx.1))
+    · have hp := dot_projection x y
+      rw [hxy, zero_smul, add_zero] at hp
+      rw [hp, neg_smul, neg_add_cancel]
+  · refine Or.inr ⟨y,hy,z,hz,?_,?_,?_,turn y z,turn z x,turn x y,hyz,hzx.le,hxy.le,
+      by linarith, turn_cycle x y z⟩
+    · rintro rfl; simp [turn_self] at hxy
+    · rintro rfl; rw [turn_swap x y] at hzx; linarith
+    · rintro rfl; simp [turn_self] at hzx
 
 end Choi

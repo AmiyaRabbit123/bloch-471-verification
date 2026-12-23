@@ -7,6 +7,7 @@ import Choi
 #print axioms Choi.Obstacle.contact_direction
 #print axioms Choi.contact_witness
 #print axioms Choi.Obstacle.sweep_contacts
+#print axioms Choi.Obstacle.contact_barycentric
 #print axioms Choi.two_contacts
 #print axioms Choi.isolated_of_bounded
 #print axioms Choi.typeB_tangent
