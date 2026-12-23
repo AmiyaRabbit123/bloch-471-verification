@@ -1,0 +1,14 @@
+name = "C57a"
+version = "0.1.0"
+defaultTargets = ["Choi", "Audit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Choi"
+
+[[lean_lib]]
+name = "Audit"

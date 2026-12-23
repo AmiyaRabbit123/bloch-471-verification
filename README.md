@@ -5,5 +5,61 @@ The result under investigation is Junhui Choi's [Theorem 1.1](https://hexagonmat
 not a new bound. [Source deposit](https://doi.org/10.5281/zenodo.25551320) and
 [database entry](https://github.com/teorth/optimizationproblems/blob/main/constants/57a.md).
 
-This is not an end-to-end formalization or a human review. A successful
-download is not a replay, and a numerical replay is not a Lean proof.
+**Status: partial Lean formalization and a successful numerical replay.**
+There is no Lean theorem here asserting `471 / 1000 <= C57a.blochConst`
+yet. Neither the replay nor this work constitutes independent human review.
+
+## Lean results
+
+The entry point is [Choi.lean](Choi.lean). In particular:
+
+* [Landau](Choi/Landau.lean) reduces a violation of the proposed bound to
+  a normalized counterexample analytic near the closed unit disk.
+* [EmptyDisc](Choi/EmptyDisc.lean) proves existence of an extreme maximizing
+  center and a directional contact condition. [Sheet](Choi/Sheet.lean)
+  constructs the inverse sheet whose complement serves as the obstacle.
+* [Contact](Choi/Contact.lean) combines the Bonk disk, critical-cluster and
+  first-hit arguments. `Choi.contact_witness` supplies a point on the ray,
+  its preimage, the lower bound `sqrt 3 / 4` on its modulus in the image,
+  and the slack bounds for the same witness.
+* [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
+  metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
+  exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
+
+Open steps include the two-contact exclusion, angular case selection,
+the Ahlfors metric estimate, box constraints and second disk, and a
+kernel-checked proof of coverage and positivity for the concrete witnesses.
+The C++ output is not an input to any of these Lean proofs.
+
+With the pinned Lean 4.36.0 toolchain and Mathlib manifest, run:
+
+```sh
+lake exe cache get
+lake build
+lake env lean Audit.lean
+```
+
+[Audit.lean](Audit.lean) prints axiom dependencies for selected results.
+The local check used Lean directly with cached Mathlib; each printed set
+was `propext`, `Classical.choice`, `Quot.sound`.
+
+## Numerical replay
+
+Run `bash replay.sh` on Linux with a C++20 compiler, Python 3, curl,
+unzip, tar and xz. The [replay run](https://github.com/AmiyaRabbit123/bloch-471-verification/actions/runs/51407325187)
+checked 488 file hashes and accepted all 888,653 leaves with Choi's
+original checker. The smallest reported margin was `5.545e-08`.
+On AB root 0, it rejected a truncated file and a changed target of
+`4712 / 10000`. These negative controls test the checker, not an upper
+bound on Bloch's constant. See the [logs](replay-receipt/replay.log).
+
+## Attribution
+
+Junhui Choi is the author of the claimed bound, manuscript, certificates
+and numerical checker. [Analysis](Choi/Analysis.lean) and [Bonk](Choi/Bonk.lean)
+adapt G. Du's [2026 Lean development](https://github.com/math-optimization-problems/c57a-bloch-constant/tree/7a8ab628ac24e9163af2b1da3bd5ecbca03a5081/lower-bound-lean)
+via P.Zeng's [0.458 project](https://github.com/AmiyaRabbit123/bloch-constant-458).
+Changes include the closed-disk neighborhood, a supremum-based normalization
+and a separately reusable distortion estimate. This adaptation retains
+[CC BY-NC-SA 4.0](LICENSE). The separate source deposit is not redistributed
+here. OpenAI Codex assisted with the proofs, tooling and documentation.

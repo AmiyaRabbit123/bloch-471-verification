@@ -1,0 +1,12 @@
+import Choi
+
+-- Dependency checks for the partial results, not a proof of the target bound.
+#print axioms Choi.counterexample
+#print axioms C57a.bonk_lower
+#print axioms Choi.Obstacle.exists_extreme
+#print axioms Choi.Obstacle.contact_direction
+#print axioms Choi.contact_witness
+#print axioms Choi.typeB_tangent
+#print axioms Choi.sample_nonpos
+#print axioms Choi.weighted_rows
+#print axioms Choi.leaf_exclusion

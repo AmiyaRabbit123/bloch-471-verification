@@ -1,0 +1,43 @@
+pi = 3.141592653589793  tau = 0x1.921fb54442d18p-16
+entries 262144 written to /home/runner/work/bloch-471-verification/bloch-471-verification/inputs/programs/ballcheck/trig.bin
+certificates 527 14 written to /home/runner/work/bloch-471-verification/bloch-471-verification/inputs/programs/ballcheck/consts.txt
+table of constants, 43 rows, smallest margins: P 2.007e-04, Q 2.053e-04, F 1.993e-03 : passed
+F1: bound 9.23712930 <= table 9.23900000 : passed
+Lemma 8.2: |nu_P| 2.0837798 <= 2.0839, |nu_Q| 7.0649719 <= 7.0651, M(P-) -2.085657 <= -2.085, |nu| 9.60237 <= 9.61, eta* 0.422045, M+|nu|eta* 1.966976 <= 8.3595 : passed
+Lemma 8.3 (1): M = -5.689854e-03 < 0 : passed
+Lemma 8.3 (2): M = -6.201831e-01 < 0 : passed
+lemE [15360,16500] x [15930,82036] lower bound 6.631379e+04 (sum of multipliers 1.29e+07) passed
+lemE [15360,16500] x [-50176,15930] lower bound 5.896866e+02 (sum of multipliers 2.65e+04) passed
+lemE [16500,18500] x [17500,84036] lower bound 1.038477e+04 (sum of multipliers 2.18e+06) passed
+lemE [16500,18500] x [-49036,17500] lower bound 8.191136e+03 (sum of multipliers 3.19e+05) passed
+lemE [18500,21500] x [20000,87036] lower bound 3.159274e+03 (sum of multipliers 1.5e+05) passed
+lemE [18500,21500] x [-47036,20000] lower bound 3.026427e+03 (sum of multipliers 4.55e+04) passed
+lemE [21500,26000] x [23750,91536] lower bound 2.511989e-01 (sum of multipliers 10.2) passed
+lemE [21500,26000] x [-44036,23750] lower bound 3.911878e-02 (sum of multipliers 0.324) passed
+lemE [26000,32768] x [29384,98304] lower bound 3.271795e+00 (sum of multipliers 115) passed
+lemE [26000,32768] x [-39536,29384] lower bound 2.467154e+03 (sum of multipliers 2.27e+04) passed
+lemE [32768,43700] x [38234,109236] lower bound 6.988980e-03 (sum of multipliers 0.196) passed
+lemE [32768,43700] x [-32768,38234] lower bound 1.856104e+02 (sum of multipliers 1.08e+03) passed
+lemE [43700,65536] x [54618,131072] lower bound 2.969933e+04 (sum of multipliers 1.21e+06) passed
+lemE [43700,65536] x [-21836,54618] lower bound 7.876280e+02 (sum of multipliers 7.74e+03) passed
+Lemma 8.3 (3): 14 cases cover [E0,90 degrees] and the cones for f, all contradictory : passed
+Lemma 8.4: 43 intervals, smallest (lower bound - upper bound) for |delta| 2.171411e-03, last interval 0.05977 > 0.05760, S0 < 1/sqrt3 : passed
+Lemma 12.2 (1): bound for |c0|/|u| 0.427963 < sin(W - 5.5 degrees) = 0.429526 : passed
+Lemma 10.1: delta1 191.00143, delta_A 39.99985, delta_L 40.00397, a_AB 163.97095, a_BB 177.15454, remaining gap for AAB 3661 > 3640 : passed
+tangent 0: t0 = 0.0416374364, t1 = 106.4740002439
+tangent 1: t0 = 0.0932070647, t1 = 47.4585255181
+tangent 2: t0 = 0.1871860774, t1 = 23.4328347123
+tangent 3: t0 = 0.3805477391, t1 = 11.1235612627
+tangent 4: t0 = 0.7131496724, t1 = 5.2461043315
+all checks of the constants: passed
+
+part            files  accepted   leaves   discarded  smallest margin
+Lemma 8.5          16        16      205          54  2.137e-02
+Case II, AAA       81        81     7082        1038  1.924e-06
+Case II, AAB       90        90    22666        3501  1.799e-06
+Case II, ABB      100       100     3430          64  1.869e-06
+Case II, BBB      121       121     3366          59  1.925e-06
+Case I-BB          32        32      482          62  1.977e-06
+Case I-AB          48        48   851422          46  5.545e-08
+leaves in total: 888653, 18 s
+RESULT: everything was accepted
