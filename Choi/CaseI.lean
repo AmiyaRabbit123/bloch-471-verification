@@ -37,6 +37,22 @@ lemma Nominal.near {b : Bool} {a : Angle} (h : Nominal G x b a)
   · obtain ⟨_,rfl⟩ := h
     simp [deviation,separation]
 
+lemma Nominal.uniform_near {b : Bool} {a : Angle} (h : Nominal G x b a)
+    (hx : x ≠ 0) (hdev : TypeADeviation G) : separation x.arg a ≤ 11 * π / 360 := by
+  apply (h.near hx hdev).trans
+  cases b
+  · exact le_rfl
+  · change (0 : ℝ) ≤ 11 * π / 360
+    positivity
+
+theorem noPair_of_notCaseI (hnot : ¬ CaseI G c)
+    (hx : x ∈ contact (sheet G)ᶜ c) (hy : y ∈ contact (sheet G)ᶜ c)
+    (hne : x ≠ y) {b d : Bool} {l r : ℝ}
+    (hl : Nominal G x b l) (hr : Nominal G y d r) : noPair b d l r := by
+  intro hB
+  exact lt_of_not_ge fun h => hnot
+    ⟨x,hx,y,hy,hne,b,d,l,r,hl,hr,hB,h,separation_le_pi _ _⟩
+
 private theorem caseI_with_B (hx : x ∈ contact (sheet G)ᶜ c)
     (hy : y ∈ contact (sheet G)ᶜ c) (hne : x ≠ y) (hx0 : x ≠ 0)
     (ht : caseA G x ∨ caseB G x) (hb : caseB G y)

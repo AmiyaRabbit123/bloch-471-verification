@@ -48,6 +48,33 @@ private lemma triple_span {x y z : ℂ} (hh : (0 : ℂ) ∈ convexHull ℝ ({x,y
   · exact ⟨m,⟨hl,hr⟩,hy⟩
   · exact ⟨r,⟨hl.trans hr,le_rfl⟩,hz⟩
 
+lemma rotate_triple (x y z : ℂ) : ({y,z,x} : Set ℂ) = {x,y,z} := by
+  ext w
+  simp only [mem_insert_iff, mem_singleton_iff]
+  tauto
+
+lemma turn_eq (a : ℝ) : ((a + 2 * π : ℝ) : Angle) = (a : Angle) := by
+  rw [Angle.coe_add, Angle.coe_two_pi, add_zero]
+
+/-- For three directions surrounding the origin, every cyclic nominal gap is
+    at most a half turn plus twice the maximum angular deviation. -/
+theorem nominal_cyclic_gap_bounds {x y z : ℂ}
+    (hh : (0 : ℂ) ∈ convexHull ℝ ({x,y,z} : Set ℂ))
+    (hn : ∀ w ∈ ({x,y,z} : Set ℂ), w ≠ 0)
+    {l m r e : ℝ} (hx : separation x.arg l ≤ e) (hy : separation y.arg m ≤ e)
+    (hz : separation z.arg r ≤ e)
+    (hlm : l ≤ m) (hmr : m ≤ r) (hrl : r ≤ l + 2 * π) :
+    m - l ≤ π + 2 * e ∧ r - m ≤ π + 2 * e ∧
+      l + 2 * π - r ≤ π + 2 * e := by
+  have hx' : separation x.arg (l + 2 * π : ℝ) ≤ e := by rw [turn_eq]; exact hx
+  have hy' : separation y.arg (m + 2 * π : ℝ) ≤ e := by rw [turn_eq]; exact hy
+  have h₃ := triple_span hh hn hlm hmr hx hy hz
+  rw [← rotate_triple x y z] at hh hn
+  have h₁ := triple_span hh hn hmr hrl hy hz hx'
+  rw [← rotate_triple y z x] at hh hn
+  have h₂ := triple_span hh hn hrl (add_le_add_left hlm _) hz hx' hy'
+  exact ⟨by linarith only [h₁], by linarith only [h₂], by linarith only [h₃]⟩
+
 private lemma near_B {b : Bool} {l m : ℝ} (h : l ≤ m) (hp : m-l ≤ π)
     (hs : noPair true b l m) : m-l + deviation b < π := by
   have hk := hs (.inl rfl)

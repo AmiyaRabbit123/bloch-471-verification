@@ -8,4 +8,7 @@ public import Choi.Angles
 public import Choi.Gaps
 public import Choi.CaseArithmetic
 public import Choi.CaseI
+public import Choi.CaseII
+public import Choi.Deviation
+public import Choi.Constants
 public import Choi.Tangent

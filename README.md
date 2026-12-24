@@ -48,11 +48,23 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   [CaseI](Choi/CaseI.lean) assembles the two-contact branch into a `CaseI`
   proposition, retaining `TypeADeviation` as an explicit analytic premise;
   `choose_caseI_or_triple` combines it with the three-contact alternative.
+  [CaseII](Choi/CaseII.lean) lifts the three nominal angles to a single turn,
+  orders them and checks the cyclic gap ranges for every assignment of types.
+  `choose_caseI_or_caseII` proves the Section 10 dichotomy conditional on
+  `TypeADeviation` and `TypeASeparation`. These two estimates are not axioms
+  and have not yet been established for arbitrary normalized maps.
+* [Deviation](Choi/Deviation.lean) proves that complex rescaling and reflection
+  preserve the Bloch class. They reduce the 5.5-degree estimate on the whole
+  disk to a single one-sided inequality at the positive real point `R1`.
+  [Constants](Choi/Constants.lean) derives that estimate from nonnegativity
+  of a finite `constLower` expression, including the sample offsets, critical
+  point multiplier and explicit series tail. The concrete `devA` data and
+  the proof of this numerical inequality are still missing.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
 
-Open steps include angular case selection,
+Open steps include the critical-point estimates, case normalization,
 the Ahlfors metric estimate, box constraints and second disk, and a
 kernel-checked proof of coverage and positivity for the concrete witnesses.
 The C++ output is not an input to any of these Lean proofs.
