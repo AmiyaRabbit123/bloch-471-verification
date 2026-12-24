@@ -73,6 +73,19 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   `1/2000`. `Choi.typeADeviation` proves the 5.5-degree estimate for
   every map in `InBlochClass`. `Choi.cases_of_separation` now needs only
   AA separation in addition to the normalized counterexample assumptions.
+* [GridDual](Choi/GridDual.lean), [GridSound](Choi/GridSound.lean) and
+  [GridTail](Choi/GridTail.lean) check 80th-order rational certificates for
+  derivatives of `f = G'`. [Slopes](Choi/Slopes.lean) uses three
+  [slope witnesses](Choi/SlopeData.lean) and rescaling to prove strict
+  negativity of the radial real derivative at critical points.
+  [Curvature](Choi/Curvature.lean) turns [nine directions](Choi/CurvatureData.lean)
+  and their reflections into `‖G'''‖ ≤ 70` throughout the closed `R1` disk.
+  [CloseZeros](Choi/CloseZeros.lean) proves Lemma 8.4 using a quadratic
+  Taylor remainder and three radial intervals, not the full 43-row table.
+  In particular `Choi.close_zeros` gives separation strictly above 3640 ticks.
+  [AAReduction](Choi/AAReduction.lean) reduces the stronger separation to
+  `AAExclusion` on ordered radii and angles from 3640 to 29130 ticks.
+  This last box exclusion is still a premise, not a verified fact.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
