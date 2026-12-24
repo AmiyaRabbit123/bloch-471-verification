@@ -11,4 +11,5 @@ public import Choi.CaseI
 public import Choi.CaseII
 public import Choi.Deviation
 public import Choi.Constants
+public import Choi.DevTail
 public import Choi.Tangent

@@ -51,20 +51,33 @@ The entry point is [Choi.lean](Choi.lean). In particular:
   [CaseII](Choi/CaseII.lean) lifts the three nominal angles to a single turn,
   orders them and checks the cyclic gap ranges for every assignment of types.
   `choose_caseI_or_caseII` proves the Section 10 dichotomy conditional on
-  `TypeADeviation` and `TypeASeparation`. These two estimates are not axioms
-  and have not yet been established for arbitrary normalized maps.
+  `TypeADeviation` and `TypeASeparation`. The former is proved below;
+  the latter remains open here.
 * [Deviation](Choi/Deviation.lean) proves that complex rescaling and reflection
   preserve the Bloch class. They reduce the 5.5-degree estimate on the whole
   disk to a single one-sided inequality at the positive real point `R1`.
   [Constants](Choi/Constants.lean) derives that estimate from nonnegativity
   of a finite `constLower` expression, including the sample offsets, critical
-  point multiplier and explicit series tail. The concrete `devA` data and
-  the proof of this numerical inequality are still missing.
+  point multiplier and explicit series tail.
+* [RationalCone](Choi/RationalCone.lean) uses reflection and a narrower
+  cone with coefficient `(144 + 1508 i) / 1000` to avoid trigonometric
+  entries in the dual. [DevData](Choi/DevData.lean) gives 108 rational
+  samples adapted from Choi's `devA` and 59 residual budgets. Their
+  admissibility and the [integer tests](Choi/DevChecks.lean) are checked
+  by the kernel, without assuming anything about candidate generation.
+  [ExactDual](Choi/ExactDual.lean) and [DevResidual](Choi/DevResidual.lean)
+  identify the integer moments with the series residuals and bound their
+  weighted sum by `2/1000`, against a base of at least `5/1000` after
+  offsets. [DevTail](Choi/DevTail.lean) bounds the remaining tail by
+  `5/2000`, so `Choi.ExactDual.cone_certificate` has margin at least
+  `1/2000`. `Choi.typeADeviation` proves the 5.5-degree estimate for
+  every map in `InBlochClass`. `Choi.cases_of_separation` now needs only
+  AA separation in addition to the normalized counterexample assumptions.
 * [Tangent](Choi/Tangent.lean) gives a tangent bound conditional on the
   metric estimate. [Leaf](Choi/Leaf.lean) derives a contradiction from
   exact row and margin inequalities, using [explicit tails](Choi/Tails.lean).
 
-Open steps include the critical-point estimates, case normalization,
+Open steps include the AA critical-point separation estimate, case normalization,
 the Ahlfors metric estimate, box constraints and second disk, and a
 kernel-checked proof of coverage and positivity for the concrete witnesses.
 The C++ output is not an input to any of these Lean proofs.
@@ -78,8 +91,8 @@ lake env lean Audit.lean
 ```
 
 [Audit.lean](Audit.lean) prints axiom dependencies for selected results.
-The local check used Lean directly with cached Mathlib; each printed set
-was `propext`, `Classical.choice`, `Quot.sound`.
+The local check used Lean directly with cached Mathlib; every printed set
+was a subset of `propext`, `Classical.choice`, `Quot.sound`.
 
 ## Numerical replay
 
@@ -99,5 +112,7 @@ adapt G. Du's [2026 Lean development](https://github.com/math-optimization-probl
 via P.Zeng's [0.458 project](https://github.com/AmiyaRabbit123/bloch-constant-458).
 Changes include the closed-disk neighborhood, a supremum-based normalization
 and a separately reusable distortion estimate. This adaptation retains
-[CC BY-NC-SA 4.0](LICENSE). The separate source deposit is not redistributed
-here. OpenAI Codex assisted with the proofs, tooling and documentation.
+[CC BY-NC-SA 4.0](LICENSE). The separate source archive is not bundled;
+the rational sample table is an adaptation of the `devA` witness, not a
+copy of the original checker. OpenAI Codex assisted with the proofs,
+tooling and documentation.
